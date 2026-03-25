@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>AP Countdown</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #0f172a;
+      color: #ffffff;
+      text-align: center;
+      padding: 40px;
+    }
+
+    h1 {
+      margin-bottom: 30px;
+    }
+
+    .container {
+      display: flex;
+      justify-content: center;
+      gap: 30px;
+      flex-wrap: wrap;
+    }
+
+    .timer-box {
+      background: #1e293b;
+      padding: 20px;
+      border-radius: 12px;
+      width: 280px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    }
+
+    .title {
+      font-size: 18px;
+      margin-bottom: 8px;
+      color: #38bdf8;
+    }
+
+    .local-time {
+      font-size: 12px;
+      color: #94a3b8;
+      margin-bottom: 10px;
+    }
+
+    .countdown {
+      font-size: 22px;
+      font-weight: bold;
+      margin: 10px 0;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 10px;
+      background: #334155;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .progress {
+      height: 100%;
+      width: 0%;
+      background: #38bdf8;
+      transition: width 1s linear;
+    }
+  </style>
+</head>
+<body>
+
+<h1>Countdown To AP's</h1>
+
+<div class="container">
+  <div class="timer-box">
+    <div class="title">Calculus</div>
+    <div id="local1" class="local-time"></div>
+    <div id="timer1" class="countdown"></div>
+    <div class="progress-bar"><div id="progress1" class="progress"></div></div>
+<div><br>Chapters 4-10 <br>
+Full Practice <br>
+Review Practice <br>
+Targeted Review <br></div>
+  </div>
+
+  <div class="timer-box">
+    <div class="title">Physics Mechanics</div>
+    <div id="local2" class="local-time"></div>
+    <div id="timer2" class="countdown"></div>
+    <div class="progress-bar"><div id="progress2" class="progress"></div></div>
+<div><br>Chapters 2-9 <br>
+Full Practice <br>
+Review Practice <br>
+Targeted Review <br></div>
+
+  </div>
+
+  <div class="timer-box">
+    <div class="title">Physics Mechanics/Electricity</div>
+    <div id="local3" class="local-time"></div>
+    <div id="timer3" class="countdown"></div>
+    <div class="progress-bar"><div id="progress3" class="progress"></div></div>
+  
+<div><br>Chapters 11-16 <br>
+Full Practice <br>
+Review Practice <br>
+Targeted Review <br></div>
+
+</div>
+
+<script>
+  const userTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+
+  // Convert a Chicago time to a real UTC Date
+  function chicagoToUTC(year, month, day, hour, minute) {
+    const chicago = new Date(
+      new Date(Date.UTC(year, month - 1, day, hour, minute))
+        .toLocaleString("en-US", { timeZone: "America/Chicago" })
+    );
+
+    const utc = new Date(
+      chicago.toLocaleString("en-US", { timeZone: "UTC" })
+    );
+
+    return utc;
+  }
+
+  // Create events with correct fixed timestamps
+  const events = [
+    { target: chicagoToUTC(2026, 5, 11, 7, 0), start: new Date() },
+    { target: chicagoToUTC(2026, 5, 13, 11, 0), start: new Date() },
+    { target: chicagoToUTC(2026, 5, 14, 11, 0), start: new Date() }
+  ];
+
+  function formatLocalTime(date) {
+    return date.toLocaleString(undefined, {
+      timeZone: userTimeZone,
+      weekday: 'short',
+      month: 'short',
+      day: 'numeric',
+      hour: 'numeric',
+      minute: '2-digit'
+    });
+  }
+
+  function updateTimers() {
+    const now = new Date();
+
+    events.forEach((event, i) => {
+      const diff = event.target - now;
+      const total = event.target - event.start;
+      const elapsed = now - event.start;
+
+      const timerEl = document.getElementById(`timer${i+1}`);
+      const progressEl = document.getElementById(`progress${i+1}`);
+      const localEl = document.getElementById(`local${i+1}`);
+
+      // Correct local display
+      localEl.innerHTML = `Test Date: ${formatLocalTime(event.target)}`;
+
+      if (diff <= 0) {
+        timerEl.innerHTML = "Expired";
+        progressEl.style.width = "100%";
+        return;
+      }
+
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      const minutes = Math.floor((diff / (1000 * 60)) % 60);
+      const seconds = Math.floor((diff / 1000) % 60);
+
+      timerEl.innerHTML = `${days}d ${hours}h ${minutes}m ${seconds}s`;
+
+      const percent = Math.min((elapsed / total) * 100, 100);
+      progressEl.style.width = percent + "%";
+    });
+  }
+
+  setInterval(updateTimers, 1000);
+  updateTimers();
+</script>
+</body>
+</html>
